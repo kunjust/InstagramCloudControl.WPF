@@ -1,0 +1,103 @@
+# Build result
+bin/
+obj/
+*.user
+
+# Visual Studio
+.vs/
+*.vspscc
+*.vssscc
+
+# .NET Core
+project.lock.json
+project.fragment.lock.json
+**/[Aa]pp_Data/*.mdf
+**/[Aa]pp_Data/*.ldf
+
+# ASP.NET
+*.log
+
+# Local configuration
+*.config
+appsettings.json
+appsettings.*.json
+
+# User-specific files
+*.suo
+*.userosscache
+*.sln.docstates
+
+# MonoDevelop
+*.pidb
+*.sdf
+*.userprefs
+
+# Xamarin
+*.apk
+*.ap_
+*.aab
+*.jar
+*.dll.so
+*.m4a
+*.mp4
+
+# Outputs
+*.exe
+*.dll
+*.pdb
+*.mdb
+*.exe.config
+*.config
+
+# Debug symbols
+*.pdb
+*.mdb
+
+# OS files
+Thumbs.db
+.DS_Store
+.DS_Store?
+._*.
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# Backup
+*.bak
+*.backup
+*.tmp
+*.temp
+
+# Logs
+*.log
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# User data and configuration
+shared/*.json
+!shared/README.md
+shared/token.txt
+shared/IP.TXT
+data/
+
+# Test databases
+TestDb/
+
+# IDE
+.vscode/
+.trae/
+.idea/
+
+# EasyClick project
+*/build/
+*/output/
+*.apk
+*.zip
+*.sign
+*.keystore
+# EasyClick configuration that shouldn't be committed
+*/local.properties
+*/.idea/

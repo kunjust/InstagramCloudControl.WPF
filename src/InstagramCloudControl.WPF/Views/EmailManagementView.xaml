@@ -1,0 +1,225 @@
+<Window x:Class="InstagramCloudControl.WPF.Views.EmailManagementView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:viewmodels="clr-namespace:InstagramCloudControl.WPF.ViewModels"
+        mc:Ignorable="d"
+        Title="邮箱账号管理" Height="780" Width="1320"
+        MinHeight="680" MinWidth="1120"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <Style x:Key="CenterCellTextStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="CodeCellTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CenterCellTextStyle}">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#F0F2F5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 工具栏 -->
+        <Border Grid.Row="0" Background="White" Padding="14" Margin="12,12,12,6" CornerRadius="10">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="8" Opacity="0.12" ShadowDepth="0"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <TextBlock Text="📧" FontSize="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="邮箱管理" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="刷新列表" Command="{Binding LoadAccountsCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"/>
+                    <Button Content="全部删除" Command="{Binding DeleteAllAccountsCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"/>
+                    <Button Content="批量导入" Command="{Binding OpenImportDialogCommand}"
+                            Style="{StaticResource MaterialDesignRaisedButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 数据表格及分页 -->
+        <Border Grid.Row="1" Background="White" Margin="12,0,12,6" CornerRadius="10">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="8" Opacity="0.12" ShadowDepth="0"/>
+            </Border.Effect>
+            
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="7*"/>
+                    <ColumnDefinition Width="3*"/>
+                </Grid.ColumnDefinitions>
+
+                <Grid Grid.Column="0" Margin="8,8,6,8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DataGrid Grid.Row="0" ItemsSource="{Binding Accounts}" AutoGenerateColumns="False"
+                              CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column"
+                              FrozenColumnCount="1" CanUserReorderColumns="False"
+                              Margin="0">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow" BasedOn="{StaticResource MaterialDesignDataGridRow}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                        <Setter Property="Background" Value="#E8F5E9"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                        <Setter Property="Background" Value="#FFEBEE"/>
+                                        <Setter Property="Foreground" Value="#C62828"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="邮箱" Binding="{Binding Email}" Width="280" MinWidth="240"/>
+                            <DataGridTextColumn Header="账号状态" Binding="{Binding Status}" Width="120" MinWidth="100" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                            <DataGridTextColumn Header="出码状态" Binding="{Binding CodeIssueStatus}" Width="120" MinWidth="100" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                            <DataGridTextColumn Header="验证码" Binding="{Binding LastCode}" Width="130" MinWidth="110" ElementStyle="{StaticResource CodeCellTextStyle}"/>
+                            <DataGridTextColumn Header="出码时间" Binding="{Binding LastCodeAt, StringFormat=\{0:yyyy-MM-dd HH:mm:ss\}}" Width="170"/>
+                            <DataGridCheckBoxColumn Header="启用" Binding="{Binding IsEnabled}" Width="80"/>
+                            <DataGridTextColumn Header="排序" Binding="{Binding SortOrder}" Width="80"/>
+                            <DataGridTextColumn Header="创建时间" Binding="{Binding CreatedAt, StringFormat=\{0:yyyy-MM-dd HH:mm\}}" Width="150"/>
+
+                            <DataGridTemplateColumn Header="操作" Width="240" MinWidth="220">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="切换状态" Command="{Binding DataContext.ToggleStatusCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource MaterialDesignFlatButton}" MinWidth="76" Height="28" Padding="8,0" Margin="0,0,6,0"/>
+                                            <Button Content="上移" Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource MaterialDesignFlatButton}" MinWidth="56" Height="28" Padding="8,0" Margin="0,0,6,0"/>
+                                            <Button Content="删除" Command="{Binding DataContext.DeleteAccountCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource MaterialDesignFlatButton}" MinWidth="56" Height="28" Padding="8,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#EEEEEE" Padding="10">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="上一页" Command="{Binding PreviousPageCommand}"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Margin="0,0,10,0" Padding="10,4" Height="30"/>
+                            <TextBlock VerticalAlignment="Center" Margin="0,0,10,0">
+                                <Run Text="{Binding CurrentPage, Mode=OneWay}"/>
+                                <Run Text=" / "/>
+                                <Run Text="{Binding TotalPages, Mode=OneWay}"/>
+                            </TextBlock>
+                            <Button Content="下一页" Command="{Binding NextPageCommand}"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Padding="10,4" Height="30"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#EEEEEE" Padding="10,8,8,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="对标列表" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBox Grid.Row="1" Text="{Binding BenchmarkImportContent, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     MinHeight="88" MaxHeight="140"
+                                     materialDesign:HintAssist.Hint="输入对标，支持多行批量"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                <Button Content="保存对标" Command="{Binding SaveBenchmarksCommand}"
+                                        Style="{StaticResource MaterialDesignRaisedButton}" Padding="10,4" Height="30" Margin="0,0,8,0"/>
+                                <Button Content="刷新对标" Command="{Binding LoadBenchmarksCommand}"
+                                        Style="{StaticResource MaterialDesignOutlinedButton}" Padding="10,4" Height="30"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding BenchmarkItems}" AutoGenerateColumns="False"
+                                  CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column"
+                                  Margin="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="对标" Binding="{Binding BenchmarkValue}" Width="*"/>
+                                <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="90" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTemplateColumn Header="操作" Width="100">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="设为可用"
+                                                    Command="{Binding DataContext.MarkBenchmarkAvailableCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource MaterialDesignFlatButton}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 状态栏 -->
+        <Border Grid.Row="2" Background="White" Padding="10,6" Margin="12,0,12,12" CornerRadius="10">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="#757575"/>
+        </Border>
+
+        <!-- 导入对话框 (Overlay) -->
+        <Grid Grid.RowSpan="3" Background="#80000000" Visibility="{Binding IsImportDialogOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border Background="White" CornerRadius="10" Width="500" Height="350" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="导入账号" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                    
+                    <TextBox Grid.Row="1" Text="{Binding ImportContent, UpdateSourceTrigger=PropertyChanged}" 
+                             AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                             materialDesign:HintAssist.Hint="格式：邮箱----密码----ClientID----RefreshToken"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                    
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button Content="取消" Command="{Binding CloseImportDialogCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,10,0"/>
+                        <Button Content="确认导入" Command="{Binding ConfirmImportCommand}" Style="{StaticResource MaterialDesignRaisedButton}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
