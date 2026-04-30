@@ -92,6 +92,7 @@ TestDb/
 .idea/
 
 # EasyClick project
+*.iml
 */build/
 */output/
 *.apk
